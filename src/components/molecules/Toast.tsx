@@ -35,11 +35,15 @@ export default function Toast({ message, type = 'info', onClose, duration = 4000
   }, [duration, onClose])
 
   return (
-    <div className={cn(
-      'fixed top-4 right-4 z-50 flex items-center gap-3 px-4 py-3 rounded-md border-l-4 shadow-lg transition-all duration-300',
-      styles[type],
-      visible ? 'translate-x-0 opacity-100' : 'translate-x-full opacity-0'
-    )}>
+    <div
+      role="alert"
+      aria-live="assertive"
+      className={cn(
+        'fixed top-4 right-4 z-50 flex items-center gap-3 px-4 py-3 rounded-md border-l-4 shadow-lg transition-all duration-300',
+        styles[type],
+        visible ? 'translate-x-0 opacity-100' : 'translate-x-full opacity-0'
+      )}
+    >
       <Icon className="h-5 w-5 shrink-0" />
       <p className="text-sm font-medium">{message}</p>
       <button onClick={() => { setVisible(false); setTimeout(onClose, 300) }} className="ml-2 opacity-60 hover:opacity-100"><X className="h-4 w-4" /></button>

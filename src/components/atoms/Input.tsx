@@ -12,6 +12,7 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
 const Input = forwardRef<HTMLInputElement, InputProps>(
   ({ className, label, error, icon, id, ...props }, ref) => {
     const inputId = id || label?.toLowerCase().replace(/\s+/g, '-')
+    const errorId = error && inputId ? `${inputId}-error` : undefined
     return (
       <div className="w-full">
         {label && <label htmlFor={inputId} className="block text-sm font-medium text-neutral-900 mb-1.5">{label}</label>}
@@ -20,6 +21,8 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           <input
             ref={ref}
             id={inputId}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={errorId}
             className={cn(
               'w-full px-4 py-2.5 bg-white border border-neutral-300 rounded-md text-neutral-900 placeholder:text-neutral-500 transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500',
               icon && 'pl-10',
@@ -29,7 +32,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
             {...props}
           />
         </div>
-        {error && <p className="mt-1 text-sm text-error-600">{error}</p>}
+        {error && <p id={errorId} className="mt-1 text-sm text-error-600">{error}</p>}
       </div>
     )
   }

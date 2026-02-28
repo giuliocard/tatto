@@ -8,9 +8,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <ButterflyIcon className="w-10 h-10" />
         <span className="text-2xl font-bold text-primary-900 font-lora">Tatto</span>
       </Link>
-      <div className="w-full max-w-md">
+      <main id="main-content" className="w-full max-w-md">
         {children}
-      </div>
+      </main>
     </div>
   )
 }

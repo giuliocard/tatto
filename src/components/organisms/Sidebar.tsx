@@ -47,13 +47,13 @@ export default function Sidebar() {
             <ButterflyIcon className="w-8 h-8" />
             <span className="text-lg font-bold text-primary-900 font-lora">Tatto</span>
           </div>
-          <button onClick={close} className="lg:hidden p-1 text-neutral-500 hover:text-neutral-900">
+          <button onClick={close} aria-label="Chiudi menu" className="lg:hidden p-1 text-neutral-500 hover:text-neutral-900">
             <X className="h-5 w-5" />
           </button>
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+        <nav aria-label="Menu principale" className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
           {navItems.map(item => (
             <NavItem key={item.href} {...item} onClick={close} />
           ))}

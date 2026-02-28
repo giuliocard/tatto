@@ -11,6 +11,7 @@ export interface User {
 export interface AuthState {
   user: User | null
   isAuthenticated: boolean
+  loading: boolean
   login: (email: string, password: string, role: UserRole) => void
   logout: () => void
   register: (name: string, email: string, password: string, role: UserRole) => void

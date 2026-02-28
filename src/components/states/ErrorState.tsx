@@ -11,7 +11,7 @@ interface ErrorStateProps {
 
 export default function ErrorState({ title = 'Si è verificato un errore', message, onRetry, className }: ErrorStateProps) {
   return (
-    <div className={cn('flex flex-col items-center justify-center py-16 px-4 text-center', className)}>
+    <div role="alert" aria-live="assertive" className={cn('flex flex-col items-center justify-center py-16 px-4 text-center', className)}>
       <div className="p-4 bg-error-50 rounded-full mb-4">
         <AlertCircle className="h-8 w-8 text-error-600" />
       </div>

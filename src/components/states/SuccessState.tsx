@@ -12,7 +12,7 @@ interface SuccessStateProps {
 
 export default function SuccessState({ title, message, actionLabel, onAction, className }: SuccessStateProps) {
   return (
-    <div className={cn('flex flex-col items-center justify-center py-16 px-4 text-center', className)}>
+    <div role="status" aria-live="polite" className={cn('flex flex-col items-center justify-center py-16 px-4 text-center', className)}>
       <div className="p-4 bg-success-50 rounded-full mb-4">
         <CheckCircle className="h-8 w-8 text-success-600" />
       </div>

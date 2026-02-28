@@ -1,26 +1,50 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useAuth } from '@/context/AuthContext'
 import { Button, Input } from '@/components/atoms'
 import { UserRole } from '@/types/auth'
 import { Mail, Lock } from 'lucide-react'
+import Loading from '@/components/states/Loading'
+import { loginSchema } from '@/lib/validation/schemas'
+import { useFormValidation } from '@/lib/validation/useFormValidation'
+
+const ROLE_DASHBOARDS: Record<UserRole, string> = {
+  patient: '/dashboard',
+  clinician: '/clinician/dashboard',
+  admin: '/admin/dashboard',
+}
 
 export default function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [role, setRole] = useState<UserRole>('patient')
-  const { login } = useAuth()
+  const { user, isAuthenticated, loading, login } = useAuth()
   const router = useRouter()
+  const { errors, validate, clearFieldError } = useFormValidation(loginSchema)
+
+  useEffect(() => {
+    if (!loading && isAuthenticated && user) {
+      router.push(ROLE_DASHBOARDS[user.role])
+    }
+  }, [loading, isAuthenticated, user, router])
+
+  if (loading) {
+    return <Loading message="Verifica autenticazione..." />
+  }
+
+  if (isAuthenticated && user) {
+    return <Loading message="Reindirizzamento..." />
+  }
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
+    const result = validate({ email, password })
+    if (!result.success) return
     login(email, password, role)
-    if (role === 'patient') router.push('/dashboard')
-    else if (role === 'clinician') router.push('/clinician/dashboard')
-    else router.push('/admin/dashboard')
+    router.push(ROLE_DASHBOARDS[role])
   }
 
   return (
@@ -29,8 +53,8 @@ export default function LoginPage() {
       <p className="text-sm text-neutral-500 text-center mb-8">Accedi al tuo account Tatto</p>
 
       <form onSubmit={handleSubmit} className="space-y-5">
-        <Input label="Email" type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="nome@email.com" icon={<Mail className="h-4 w-4" />} />
-        <Input label="Password" type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="••••••••" icon={<Lock className="h-4 w-4" />} />
+        <Input label="Email" type="email" value={email} onChange={e => { setEmail(e.target.value); clearFieldError('email') }} placeholder="nome@email.com" icon={<Mail className="h-4 w-4" />} error={errors.email} />
+        <Input label="Password" type="password" value={password} onChange={e => { setPassword(e.target.value); clearFieldError('password') }} placeholder="••••••••" icon={<Lock className="h-4 w-4" />} error={errors.password} />
 
         <div>
           <label className="block text-sm font-medium text-neutral-900 mb-2">Accedi come</label>

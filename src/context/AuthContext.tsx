@@ -6,6 +6,7 @@ import { User, UserRole } from '@/types/auth'
 interface AuthContextType {
   user: User | null
   isAuthenticated: boolean
+  loading: boolean
   login: (email: string, password: string, role: UserRole) => void
   logout: () => void
   register: (name: string, email: string, password: string, role: UserRole) => void
@@ -51,7 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, isAuthenticated: !!user, login, logout, register }}>
+    <AuthContext.Provider value={{ user, isAuthenticated: !!user, loading: !mounted, login, logout, register }}>
       {children}
     </AuthContext.Provider>
   )

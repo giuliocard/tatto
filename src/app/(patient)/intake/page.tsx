@@ -6,6 +6,8 @@ import { Button, Input } from '@/components/atoms'
 import { FormGroup } from '@/components/molecules'
 import { Stepper } from '@/components/organisms'
 import { Select } from '@/components/atoms'
+import { intakeStep1Schema } from '@/lib/validation/schemas'
+import { useFormValidation } from '@/lib/validation/useFormValidation'
 
 const steps = [
   { label: 'Dati Personali' },
@@ -16,6 +18,21 @@ const steps = [
 export default function IntakePage() {
   const [step, setStep] = useState(0)
   const router = useRouter()
+
+  // Step 1 fields
+  const [firstName, setFirstName] = useState('')
+  const [lastName, setLastName] = useState('')
+  const [birthDate, setBirthDate] = useState('')
+  const [fiscalCode, setFiscalCode] = useState('')
+  const [phone, setPhone] = useState('')
+
+  const { errors, validate, clearFieldError } = useFormValidation(intakeStep1Schema)
+
+  const handleStep1Continue = () => {
+    const result = validate({ firstName, lastName, birthDate, fiscalCode, phone })
+    if (!result.success) return
+    setStep(1)
+  }
 
   return (
     <div className="max-w-2xl mx-auto">
@@ -28,13 +45,44 @@ export default function IntakePage() {
         {step === 0 && (
           <div className="space-y-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Input label="Nome" placeholder="Mario" />
-              <Input label="Cognome" placeholder="Rossi" />
+              <Input
+                label="Nome"
+                placeholder="Mario"
+                value={firstName}
+                onChange={e => { setFirstName(e.target.value); clearFieldError('firstName') }}
+                error={errors.firstName}
+              />
+              <Input
+                label="Cognome"
+                placeholder="Rossi"
+                value={lastName}
+                onChange={e => { setLastName(e.target.value); clearFieldError('lastName') }}
+                error={errors.lastName}
+              />
             </div>
-            <Input label="Data di nascita" type="date" />
-            <Input label="Codice Fiscale" placeholder="RSSMRA85A01H501Z" />
-            <Input label="Telefono" type="tel" placeholder="+39 333 1234567" />
-            <Button onClick={() => setStep(1)} fullWidth>Continua</Button>
+            <Input
+              label="Data di nascita"
+              type="date"
+              value={birthDate}
+              onChange={e => { setBirthDate(e.target.value); clearFieldError('birthDate') }}
+              error={errors.birthDate}
+            />
+            <Input
+              label="Codice Fiscale"
+              placeholder="RSSMRA85A01H501Z"
+              value={fiscalCode}
+              onChange={e => { setFiscalCode(e.target.value.toUpperCase()); clearFieldError('fiscalCode') }}
+              error={errors.fiscalCode}
+            />
+            <Input
+              label="Telefono"
+              type="tel"
+              placeholder="+39 333 1234567"
+              value={phone}
+              onChange={e => { setPhone(e.target.value); clearFieldError('phone') }}
+              error={errors.phone}
+            />
+            <Button onClick={handleStep1Continue} fullWidth>Continua</Button>
           </div>
         )}
 
@@ -73,7 +121,7 @@ export default function IntakePage() {
               <h3 className="text-sm font-semibold text-neutral-900 mb-2">Riepilogo</h3>
               <div className="space-y-2 text-sm text-neutral-500">
                 <p>I tuoi dati personali e clinici verranno condivisi con il clinico assegnato per preparare il colloquio di intake.</p>
-                <p className="font-medium text-neutral-900">Costo colloquio intake: €60,00</p>
+                <p className="font-medium text-neutral-900">Costo colloquio intake: &euro;60,00</p>
               </div>
             </div>
             <div className="flex gap-3">

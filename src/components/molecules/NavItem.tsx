@@ -20,6 +20,7 @@ export default function NavItem({ href, icon, label, dark, onClick }: NavItemPro
     <Link
       href={href}
       onClick={onClick}
+      aria-current={isActive ? 'page' : undefined}
       className={cn(
         'flex items-center gap-3 px-4 py-2.5 rounded-md text-sm font-medium transition-all',
         dark ? (

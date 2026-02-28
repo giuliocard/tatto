@@ -7,17 +7,23 @@ import { useAuth } from '@/context/AuthContext'
 import { Button, Input } from '@/components/atoms'
 import { UserRole } from '@/types/auth'
 import { User, Mail, Lock } from 'lucide-react'
+import { registerSchema } from '@/lib/validation/schemas'
+import { useFormValidation } from '@/lib/validation/useFormValidation'
 
 export default function RegisterPage() {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
   const [role, setRole] = useState<UserRole>('patient')
   const { register } = useAuth()
   const router = useRouter()
+  const { errors, validate, clearFieldError } = useFormValidation(registerSchema)
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
+    const result = validate({ name, email, password, confirmPassword, role })
+    if (!result.success) return
     register(name, email, password, role)
     router.push('/onboarding')
   }
@@ -28,9 +34,41 @@ export default function RegisterPage() {
       <p className="text-sm text-neutral-500 text-center mb-8">Inizia il tuo percorso con Tatto</p>
 
       <form onSubmit={handleSubmit} className="space-y-5">
-        <Input label="Nome completo" value={name} onChange={e => setName(e.target.value)} placeholder="Mario Rossi" icon={<User className="h-4 w-4" />} />
-        <Input label="Email" type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="nome@email.com" icon={<Mail className="h-4 w-4" />} />
-        <Input label="Password" type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Min. 8 caratteri" icon={<Lock className="h-4 w-4" />} />
+        <Input
+          label="Nome completo"
+          value={name}
+          onChange={e => { setName(e.target.value); clearFieldError('name') }}
+          placeholder="Mario Rossi"
+          icon={<User className="h-4 w-4" />}
+          error={errors.name}
+        />
+        <Input
+          label="Email"
+          type="email"
+          value={email}
+          onChange={e => { setEmail(e.target.value); clearFieldError('email') }}
+          placeholder="nome@email.com"
+          icon={<Mail className="h-4 w-4" />}
+          error={errors.email}
+        />
+        <Input
+          label="Password"
+          type="password"
+          value={password}
+          onChange={e => { setPassword(e.target.value); clearFieldError('password') }}
+          placeholder="Min. 8 caratteri"
+          icon={<Lock className="h-4 w-4" />}
+          error={errors.password}
+        />
+        <Input
+          label="Conferma Password"
+          type="password"
+          value={confirmPassword}
+          onChange={e => { setConfirmPassword(e.target.value); clearFieldError('confirmPassword') }}
+          placeholder="Ripeti la password"
+          icon={<Lock className="h-4 w-4" />}
+          error={errors.confirmPassword}
+        />
 
         <div>
           <label className="block text-sm font-medium text-neutral-900 mb-2">Registrati come</label>
@@ -46,6 +84,7 @@ export default function RegisterPage() {
               </button>
             ))}
           </div>
+          {errors.role && <p className="text-sm text-error-600 mt-1">{errors.role}</p>}
         </div>
 
         <Button type="submit" fullWidth size="lg">Registrati</Button>
